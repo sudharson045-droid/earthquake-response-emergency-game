@@ -77,6 +77,3 @@ It is an educational project and does not replace official emergency instruction
 
 Disaster Management | Emergency Response | Educational Gaming | 2D Simulation
 
-## Author
-
-Sudharson S
