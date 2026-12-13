@@ -79,6 +79,4 @@ Disaster Management | Emergency Response | Educational Gaming | 2D Simulation
 
 ## Author
 
-Rithanya A S
-
-M.Sc. Computer Science
+Sudharson S
