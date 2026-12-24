@@ -97,7 +97,7 @@ btnMute.addEventListener("click", () => {
 const LEVELS = {
   1: {
     name: "Basic Earthquake Response",
-    timeLimit: null, // Unlimited
+    timeLimit: 120, // Generous 2-minute countdown for Level 1
     safetyTip:
       "Safety Tip: Locate all 2 survivors with Spacebar, then head to the green SAFE ZONE!",
     playerStart: { x: 95, y: HEIGHT - 60 },
