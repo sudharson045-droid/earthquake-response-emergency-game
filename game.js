@@ -80,6 +80,15 @@ function playWinSound() {
   });
 }
 
+function playFootstepSound() {
+  playTone(110, 0.04, "triangle", 0.03);
+}
+
+function playSirenSound() {
+  playTone(660, 0.18, "sine", 0.07);
+  setTimeout(() => playTone(880, 0.22, "sine", 0.07), 180);
+}
+
 function startBGM() {
   if (bgmInterval) clearInterval(bgmInterval);
   const notes = [220, 261.63, 293.66, 261.63, 196, 246.94, 261.63, 220];
@@ -336,6 +345,8 @@ let spawnTimer = 0;
 let quakeTimer = 0;
 let shakeTimer = 0;
 let moveTime = 0;
+let stepSoundTimer = 0;
+let sirenPlayed = false;
 
 let player;
 let survivors;
@@ -401,6 +412,8 @@ function loadLevel(lvlNum) {
   quakeTimer = cfg.quakeInterval;
   shakeTimer = 0;
   moveTime = 0;
+  stepSoundTimer = 0;
+  sirenPlayed = false;
 
   updateHUD();
 }
@@ -605,6 +618,10 @@ function update(dt) {
 
   if (timeRemaining !== null) {
     timeRemaining -= dt;
+    if (timeRemaining <= 15 && !sirenPlayed && timeRemaining > 0) {
+      sirenPlayed = true;
+      playSirenSound();
+    }
     if (timeRemaining <= 0) {
       timeRemaining = 0;
       updateHUD();
@@ -636,6 +653,16 @@ function update(dt) {
   }
 
   movePlayer(dt);
+
+  if (player.isMoving) {
+    stepSoundTimer -= dt;
+    if (stepSoundTimer <= 0) {
+      playFootstepSound();
+      stepSoundTimer = 0.28;
+    }
+  } else {
+    stepSoundTimer = 0;
+  }
 
   const nearSurvivor = survivors.some(
     (s) => !s.rescued && Math.hypot(player.x - s.x, player.y - s.y) <= RESCUE_RADIUS
