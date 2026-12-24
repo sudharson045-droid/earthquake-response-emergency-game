@@ -115,11 +115,13 @@ const LEVELS = {
       { x: 260, y: 390, w: 200, h: 18 },
       { x: 540, y: 20, w: 18, h: 220 },
       { x: 540, y: 310, w: 18, h: 120 },
-      // Damaged buildings, fallen walls & blocked roads
+      // Damaged buildings, fallen walls, rocks & blocked roads
       { x: 120, y: 140, w: 56, h: 36, type: "damagedBuilding" },
       { x: 380, y: 150, w: 64, h: 36, type: "fallenWall" },
       { x: 640, y: 200, w: 52, h: 40, type: "damagedBuilding" },
       { x: 200, y: 215, w: 34, h: 46, type: "blockedRoad" },
+      { x: 155, y: 345, w: 38, h: 32, type: "rock" },
+      { x: 560, y: 350, w: 42, h: 34, type: "rock" },
     ],
     movingWalls: [],
     survivors: [
@@ -148,12 +150,14 @@ const LEVELS = {
       { x: 420, y: 440, w: 18, h: 80 },
       { x: 600, y: 20, w: 18, h: 190 },
       { x: 600, y: 300, w: 18, h: 120 },
-      // Damaged buildings, fallen walls & blocked roads
+      // Damaged buildings, fallen walls, rocks & blocked roads
       { x: 100, y: 180, w: 50, h: 36, type: "damagedBuilding" },
       { x: 300, y: 90, w: 56, h: 36, type: "fallenWall" },
       { x: 300, y: 340, w: 56, h: 36, type: "damagedBuilding" },
       { x: 500, y: 212, w: 48, h: 52, type: "blockedRoad" },
       { x: 680, y: 160, w: 54, h: 36, type: "fallenWall" },
+      { x: 140, y: 320, w: 38, h: 32, type: "rock" },
+      { x: 630, y: 360, w: 44, h: 34, type: "rock" },
     ],
     movingWalls: [
       // Shifting stage geometry
@@ -332,6 +336,20 @@ function movePlayer(dt) {
     player.walkCycle += dt * 12;
     if (Math.abs(dx) >= Math.abs(dy)) {
       player.facing = dx > 0 ? "right" : "left";
+    } else if (w.type === "rock") {
+      ctx.fillStyle = "#64748b";
+      ctx.beginPath();
+      ctx.moveTo(w.x + w.w * 0.2, w.y + w.h);
+      ctx.lineTo(w.x, w.y + w.h * 0.55);
+      ctx.lineTo(w.x + w.w * 0.28, w.y + w.h * 0.1);
+      ctx.lineTo(w.x + w.w * 0.72, w.y);
+      ctx.lineTo(w.x + w.w, w.y + w.h * 0.45);
+      ctx.lineTo(w.x + w.w * 0.85, w.y + w.h);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
     } else {
       player.facing = dy > 0 ? "down" : "up";
     }
@@ -501,6 +519,20 @@ function update(dt) {
       state = "levelcomplete";
       level1StatsEl.textContent = `Score: ${score} • Health: ${player.health}%`;
       showOverlay(overlayLevelComplete);
+    } else if (w.type === "rock") {
+      ctx.fillStyle = "#64748b";
+      ctx.beginPath();
+      ctx.moveTo(w.x + w.w * 0.2, w.y + w.h);
+      ctx.lineTo(w.x, w.y + w.h * 0.55);
+      ctx.lineTo(w.x + w.w * 0.28, w.y + w.h * 0.1);
+      ctx.lineTo(w.x + w.w * 0.72, w.y);
+      ctx.lineTo(w.x + w.w, w.y + w.h * 0.45);
+      ctx.lineTo(w.x + w.w * 0.85, w.y + w.h);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
     } else {
       state = "win";
       winStatsEl.textContent = `Final Score: ${score} • Remaining Time: ${Math.ceil(timeRemaining)}s`;
@@ -547,6 +579,20 @@ function update(dt) {
           }
         }
       }
+    } else if (w.type === "rock") {
+      ctx.fillStyle = "#64748b";
+      ctx.beginPath();
+      ctx.moveTo(w.x + w.w * 0.2, w.y + w.h);
+      ctx.lineTo(w.x, w.y + w.h * 0.55);
+      ctx.lineTo(w.x + w.w * 0.28, w.y + w.h * 0.1);
+      ctx.lineTo(w.x + w.w * 0.72, w.y);
+      ctx.lineTo(w.x + w.w, w.y + w.h * 0.45);
+      ctx.lineTo(w.x + w.w * 0.85, w.y + w.h);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
     } else {
       obj.fadeTimer -= dt;
       if (obj.fadeTimer <= 0) {
@@ -680,6 +726,20 @@ function draw() {
       ctx.fillStyle = "#facc15";
       ctx.fillRect(w.x + 4, w.y + 6, w.w - 8, 5);
       ctx.fillRect(w.x + 4, w.y + w.h - 11, w.w - 8, 5);
+    } else if (w.type === "rock") {
+      ctx.fillStyle = "#64748b";
+      ctx.beginPath();
+      ctx.moveTo(w.x + w.w * 0.2, w.y + w.h);
+      ctx.lineTo(w.x, w.y + w.h * 0.55);
+      ctx.lineTo(w.x + w.w * 0.28, w.y + w.h * 0.1);
+      ctx.lineTo(w.x + w.w * 0.72, w.y);
+      ctx.lineTo(w.x + w.w, w.y + w.h * 0.45);
+      ctx.lineTo(w.x + w.w * 0.85, w.y + w.h);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
     } else {
       ctx.fillStyle = "#334155";
       ctx.fillRect(w.x, w.y, w.w, w.h);
@@ -713,6 +773,20 @@ function draw() {
       ctx.beginPath();
       ctx.arc(obj.x, obj.y, obj.radius * (1 - progress), 0, Math.PI * 2);
       ctx.strokeStyle = "#fca5a5";
+      ctx.stroke();
+    } else if (w.type === "rock") {
+      ctx.fillStyle = "#64748b";
+      ctx.beginPath();
+      ctx.moveTo(w.x + w.w * 0.2, w.y + w.h);
+      ctx.lineTo(w.x, w.y + w.h * 0.55);
+      ctx.lineTo(w.x + w.w * 0.28, w.y + w.h * 0.1);
+      ctx.lineTo(w.x + w.w * 0.72, w.y);
+      ctx.lineTo(w.x + w.w, w.y + w.h * 0.45);
+      ctx.lineTo(w.x + w.w * 0.85, w.y + w.h);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 1.5;
       ctx.stroke();
     } else {
       const alpha = obj.fadeTimer / 0.35;
@@ -798,12 +872,40 @@ function draw() {
         ctx.font = "bold 11px system-ui, sans-serif";
         ctx.textAlign = "center";
         ctx.fillText("[F] First Aid", s.x, s.y - 26);
-      } else {
+      } else if (w.type === "rock") {
+      ctx.fillStyle = "#64748b";
+      ctx.beginPath();
+      ctx.moveTo(w.x + w.w * 0.2, w.y + w.h);
+      ctx.lineTo(w.x, w.y + w.h * 0.55);
+      ctx.lineTo(w.x + w.w * 0.28, w.y + w.h * 0.1);
+      ctx.lineTo(w.x + w.w * 0.72, w.y);
+      ctx.lineTo(w.x + w.w, w.y + w.h * 0.45);
+      ctx.lineTo(w.x + w.w * 0.85, w.y + w.h);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    } else {
         ctx.fillStyle = "#4ade80";
         ctx.font = "bold 11px system-ui, sans-serif";
         ctx.textAlign = "center";
         ctx.fillText(s.treated ? "FIRST AID ✓" : "RESCUED ✓", s.x, s.y - 22);
       }
+    } else if (w.type === "rock") {
+      ctx.fillStyle = "#64748b";
+      ctx.beginPath();
+      ctx.moveTo(w.x + w.w * 0.2, w.y + w.h);
+      ctx.lineTo(w.x, w.y + w.h * 0.55);
+      ctx.lineTo(w.x + w.w * 0.28, w.y + w.h * 0.1);
+      ctx.lineTo(w.x + w.w * 0.72, w.y);
+      ctx.lineTo(w.x + w.w, w.y + w.h * 0.45);
+      ctx.lineTo(w.x + w.w * 0.85, w.y + w.h);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
     } else {
       const dist = Math.hypot(player.x - s.x, player.y - s.y);
       if (dist <= RESCUE_RADIUS) {
@@ -816,7 +918,21 @@ function draw() {
         ctx.font = "bold 11px system-ui, sans-serif";
         ctx.textAlign = "center";
         ctx.fillText("[Space] Rescue", s.x, s.y - 26);
-      } else {
+      } else if (w.type === "rock") {
+      ctx.fillStyle = "#64748b";
+      ctx.beginPath();
+      ctx.moveTo(w.x + w.w * 0.2, w.y + w.h);
+      ctx.lineTo(w.x, w.y + w.h * 0.55);
+      ctx.lineTo(w.x + w.w * 0.28, w.y + w.h * 0.1);
+      ctx.lineTo(w.x + w.w * 0.72, w.y);
+      ctx.lineTo(w.x + w.w, w.y + w.h * 0.45);
+      ctx.lineTo(w.x + w.w * 0.85, w.y + w.h);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    } else {
         ctx.fillStyle = "#bae6fd";
         ctx.font = "bold 11px system-ui, sans-serif";
         ctx.textAlign = "center";
@@ -923,6 +1039,20 @@ function draw() {
       ctx.fillRect(-5, -8, 2, 3);
       ctx.fillStyle = "#e0f2fe";
       ctx.fillRect(-8, -14, 4, 3);
+    } else if (w.type === "rock") {
+      ctx.fillStyle = "#64748b";
+      ctx.beginPath();
+      ctx.moveTo(w.x + w.w * 0.2, w.y + w.h);
+      ctx.lineTo(w.x, w.y + w.h * 0.55);
+      ctx.lineTo(w.x + w.w * 0.28, w.y + w.h * 0.1);
+      ctx.lineTo(w.x + w.w * 0.72, w.y);
+      ctx.lineTo(w.x + w.w, w.y + w.h * 0.45);
+      ctx.lineTo(w.x + w.w * 0.85, w.y + w.h);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
     } else {
       ctx.fillRect(3, -8, 2, 3);
       ctx.fillStyle = "#e0f2fe";
