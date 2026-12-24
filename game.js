@@ -26,6 +26,7 @@ const btnNextLevel = document.getElementById("btn-next-level");
 const btnReplayWin = document.getElementById("btn-replay-win");
 const btnReplayFail = document.getElementById("btn-replay-fail");
 const btnMute = document.getElementById("btn-mute");
+const btnRescue = document.getElementById("btn-rescue");
 
 const WIDTH = canvas.width;
 const HEIGHT = canvas.height;
@@ -443,6 +444,11 @@ function update(dt) {
   }
 
   movePlayer(dt);
+
+  const nearSurvivor = survivors.some(
+    (s) => !s.rescued && Math.hypot(player.x - s.x, player.y - s.y) <= RESCUE_RADIUS
+  );
+  btnRescue.disabled = !nearSurvivor;
 
   for (const s of survivors) {
     s.pulse += dt * 4;
@@ -923,6 +929,7 @@ btnRestartPause.addEventListener("click", () => startGame(currentLevel));
 btnNextLevel.addEventListener("click", () => startGame(2));
 btnReplayWin.addEventListener("click", () => startGame(1));
 btnReplayFail.addEventListener("click", () => startGame(currentLevel));
+btnRescue.addEventListener("click", tryRescue);
 
 loadLevel(1);
 requestAnimationFrame(loop);

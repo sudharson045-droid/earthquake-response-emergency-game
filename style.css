@@ -126,6 +126,28 @@ body {
   font-size: 13px;
 }
 
+.btn-rescue {
+  background: #f59e0b;
+  color: #0f172a;
+  border: none;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, opacity 0.15s ease;
+}
+
+.btn-rescue:hover:not(:disabled) {
+  background: #fbbf24;
+}
+
+.btn-rescue:disabled {
+  background: #334155;
+  color: #64748b;
+  cursor: not-allowed;
+}
+
 .btn-icon:hover {
   background: #475569;
 }
