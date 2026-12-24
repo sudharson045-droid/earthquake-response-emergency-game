@@ -216,6 +216,54 @@ const LEVELS = {
     debrisRate: 0.9,
     quakeInterval: 5.5,
   },
+  4: {
+    name: "Advanced Disaster Zone",
+    timeLimit: 60,
+    safetyTip:
+      "EXTREME: Unstable structures & blocked pathways! Rescue all 6 survivors and reach the SAFE ZONE!",
+    playerStart: { x: 80, y: HEIGHT - 60 },
+    safeZone: { x: 30, y: HEIGHT - 105, w: 110, h: 75 },
+    walls: [
+      { x: 0, y: 0, w: WIDTH, h: 20 },
+      { x: 0, y: 0, w: 20, h: HEIGHT },
+      { x: WIDTH - 20, y: 0, w: 20, h: HEIGHT },
+      { x: 0, y: HEIGHT - 20, w: WIDTH, h: 20 },
+      // Complex disaster zone partitions
+      { x: 185, y: 20, w: 18, h: 150 },
+      { x: 185, y: 265, w: 18, h: 155 },
+      { x: 365, y: 110, w: 18, h: 210 },
+      { x: 365, y: 410, w: 18, h: 110 },
+      { x: 545, y: 20, w: 18, h: 170 },
+      { x: 545, y: 280, w: 18, h: 150 },
+      { x: 690, y: 160, w: 18, h: 160 },
+      // Blocked pathways & unstable debris
+      { x: 85, y: 165, w: 50, h: 36, type: "damagedBuilding" },
+      { x: 245, y: 75, w: 56, h: 36, type: "fallenWall" },
+      { x: 245, y: 345, w: 56, h: 36, type: "damagedBuilding" },
+      { x: 435, y: 210, w: 52, h: 56, type: "blockedRoad" },
+      { x: 130, y: 212, w: 36, h: 50, type: "blockedRoad" },
+      { x: 605, y: 145, w: 54, h: 36, type: "fallenWall" },
+      { x: 120, y: 325, w: 38, h: 32, type: "rock" },
+      { x: 610, y: 375, w: 44, h: 34, type: "rock" },
+      { x: 435, y: 75, w: 42, h: 32, type: "rock" },
+    ],
+    movingWalls: [
+      { x: 185, y: 170, w: 18, h: 75, axis: "y", base: 170, range: 45, speed: 2.3 },
+      { x: 415, y: 355, w: 90, h: 18, axis: "x", base: 415, range: 65, speed: 2.5 },
+      { x: 545, y: 190, w: 18, h: 75, axis: "y", base: 190, range: 45, speed: 2.4 },
+      { x: 610, y: 280, w: 70, h: 18, axis: "x", base: 610, range: 45, speed: 2.2 },
+    ],
+    survivors: [
+      { x: 105, y: 65 },
+      { x: 280, y: 195 },
+      { x: 465, y: 140 },
+      { x: 635, y: 70 },
+      { x: 745, y: 240 },
+      { x: 735, y: 460 },
+    ],
+    debrisRate: 0.7,
+    quakeInterval: 4.0,
+  },
 };
 
 const CRACKS = [
@@ -276,6 +324,7 @@ function loadLevel(lvlNum) {
     { shirt: "#ec4899", hair: "#0f172a", label: "Noah" },
     { shirt: "#f43f5e", hair: "#451a03", label: "Ava" },
     { shirt: "#14b8a6", hair: "#1e293b", label: "Ethan" },
+    { shirt: "#eab308", hair: "#78350f", label: "Zoe" },
   ];
   survivors = cfg.survivors.map((s, idx) => {
     const style = survivorStyles[idx % survivorStyles.length];
@@ -561,14 +610,16 @@ function update(dt) {
     playWinSound();
     updateHUD();
 
-    if (currentLevel < 3) {
+    if (currentLevel < 4) {
       state = "levelcomplete";
       const nextLvl = currentLevel + 1;
       levelCompleteTagEl.textContent = `LEVEL ${currentLevel} COMPLETE`;
       levelCompleteDescEl.innerHTML =
         nextLvl === 2
           ? "Great job! Next up: <strong>Level 2 – Damaged Buildings</strong> with shifting geometry, moving hazards, and a countdown timer."
-          : "Awesome! Final mission: <strong>Level 3 – Multiple Rescue Missions</strong> with 5 survivors and limited time!";
+          : nextLvl === 3
+          ? "Awesome! Next up: <strong>Level 3 – Multiple Rescue Missions</strong> with 5 survivors and limited time!"
+          : "Incredible! Final mission: <strong>Level 4 – Advanced Disaster Zone</strong> with unstable structures, blocked pathways, and 6 survivors!";
       btnNextLevel.textContent = `Start Level ${nextLvl}`;
       level1StatsEl.textContent = `Score: ${score} • Health: ${player.health}%`;
       showOverlay(overlayLevelComplete);
