@@ -343,7 +343,7 @@ const keys = {};
 let state = "start"; // "start" | "playing" | "paused" | "levelcomplete" | "win" | "gameover"
 let currentLevel = 1;
 let score = 0;
-let lastTime = 0;
+let lastDisplayedTime = -1;
 let timeRemaining = null;
 let spawnTimer = 0;
 let quakeTimer = 0;
@@ -431,8 +431,12 @@ function updateHUD() {
     timerValueEl.textContent = "∞";
     timerValueEl.style.color = "#38bdf8";
   } else {
-    timerValueEl.textContent = `${Math.ceil(timeRemaining)}s`;
-    timerValueEl.style.color = timeRemaining <= 15 ? "#f87171" : "#fbbf24";
+    const ceilTime = Math.ceil(timeRemaining);
+    if (ceilTime !== lastDisplayedTime) {
+      lastDisplayedTime = ceilTime;
+      timerValueEl.textContent = `${ceilTime}s`;
+      timerValueEl.style.color = ceilTime <= 15 ? "#f87171" : "#fbbf24";
+    }
   }
 
   const pct = Math.max(0, (player.health / player.maxHealth) * 100);
@@ -650,11 +654,20 @@ function update(dt) {
     playTone(75, 0.35, "sawtooth", 0.08);
   }
 
-  // Update moving walls (Level 2)
+  // Update moving walls & gently push player out if overlapped
   for (const mw of movingWalls) {
+    const prevX = mw.x;
+    const prevY = mw.y;
     const offset = Math.sin(moveTime * mw.speed) * mw.range;
     if (mw.axis === "x") mw.x = mw.base + offset;
     else mw.y = mw.base + offset;
+
+    if (circleRectCollide(player.x, player.y, player.radius, mw)) {
+      player.x += mw.x - prevX;
+      player.y += mw.y - prevY;
+      player.x = Math.max(20 + player.radius, Math.min(WIDTH - 20 - player.radius, player.x));
+      player.y = Math.max(20 + player.radius, Math.min(HEIGHT - 20 - player.radius, player.y));
+    }
   }
 
   movePlayer(dt);
