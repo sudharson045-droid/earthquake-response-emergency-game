@@ -113,10 +113,11 @@ const LEVELS = {
       { x: 260, y: 390, w: 200, h: 18 },
       { x: 540, y: 20, w: 18, h: 220 },
       { x: 540, y: 310, w: 18, h: 120 },
-      // Simple rubble
-      { x: 120, y: 140, w: 56, h: 36, type: "rubble" },
-      { x: 380, y: 150, w: 64, h: 36, type: "rubble" },
-      { x: 640, y: 200, w: 52, h: 40, type: "rubble" },
+      // Damaged buildings, fallen walls & blocked roads
+      { x: 120, y: 140, w: 56, h: 36, type: "damagedBuilding" },
+      { x: 380, y: 150, w: 64, h: 36, type: "fallenWall" },
+      { x: 640, y: 200, w: 52, h: 40, type: "damagedBuilding" },
+      { x: 200, y: 215, w: 34, h: 46, type: "blockedRoad" },
     ],
     movingWalls: [],
     survivors: [
@@ -145,12 +146,12 @@ const LEVELS = {
       { x: 420, y: 440, w: 18, h: 80 },
       { x: 600, y: 20, w: 18, h: 190 },
       { x: 600, y: 300, w: 18, h: 120 },
-      // Rubble
-      { x: 100, y: 180, w: 50, h: 36, type: "rubble" },
-      { x: 300, y: 90, w: 56, h: 36, type: "rubble" },
-      { x: 300, y: 340, w: 56, h: 36, type: "rubble" },
-      { x: 500, y: 220, w: 48, h: 48, type: "rubble" },
-      { x: 680, y: 160, w: 54, h: 36, type: "rubble" },
+      // Damaged buildings, fallen walls & blocked roads
+      { x: 100, y: 180, w: 50, h: 36, type: "damagedBuilding" },
+      { x: 300, y: 90, w: 56, h: 36, type: "fallenWall" },
+      { x: 300, y: 340, w: 56, h: 36, type: "damagedBuilding" },
+      { x: 500, y: 212, w: 48, h: 52, type: "blockedRoad" },
+      { x: 680, y: 160, w: 54, h: 36, type: "fallenWall" },
     ],
     movingWalls: [
       // Shifting stage geometry
@@ -602,18 +603,42 @@ function draw() {
     safeZone.y + safeZone.h / 2 + 4
   );
 
-  // Buildings, Walls & Damaged House Rubble
+  // Buildings, Walls, Fallen Walls & Blocked Roads
   for (const w of walls) {
-    if (w.type === "rubble") {
-      // Damaged house / rubble block
+    if (w.type === "damagedBuilding" || w.type === "rubble") {
       ctx.fillStyle = "#7c2d12";
       ctx.fillRect(w.x, w.y, w.w, w.h);
       ctx.strokeStyle = "#ea580c";
       ctx.lineWidth = 1.5;
       ctx.strokeRect(w.x, w.y, w.w, w.h);
-      // Roof/debris detail
+      // Roof & crack detail
       ctx.fillStyle = "#475569";
       ctx.fillRect(w.x + 4, w.y + 4, w.w - 8, 6);
+      ctx.strokeStyle = "#0f172a";
+      ctx.beginPath();
+      ctx.moveTo(w.x + 8, w.y + 12);
+      ctx.lineTo(w.x + w.w * 0.5, w.y + w.h - 6);
+      ctx.stroke();
+    } else if (w.type === "fallenWall") {
+      ctx.fillStyle = "#57534e";
+      ctx.fillRect(w.x, w.y, w.w, w.h);
+      ctx.strokeStyle = "#a8a29e";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(w.x, w.y, w.w, w.h);
+      // Brick/slab lines
+      ctx.fillStyle = "#292524";
+      ctx.fillRect(w.x + 6, w.y + 8, w.w - 12, 4);
+      ctx.fillRect(w.x + 10, w.y + 18, w.w - 20, 4);
+    } else if (w.type === "blockedRoad") {
+      ctx.fillStyle = "#991b1b";
+      ctx.fillRect(w.x, w.y, w.w, w.h);
+      ctx.strokeStyle = "#f97316";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(w.x, w.y, w.w, w.h);
+      // Hazard stripes
+      ctx.fillStyle = "#facc15";
+      ctx.fillRect(w.x + 4, w.y + 6, w.w - 8, 5);
+      ctx.fillRect(w.x + 4, w.y + w.h - 11, w.w - 8, 5);
     } else {
       ctx.fillStyle = "#334155";
       ctx.fillRect(w.x, w.y, w.w, w.h);
