@@ -264,6 +264,57 @@ const LEVELS = {
     debrisRate: 0.7,
     quakeInterval: 4.0,
   },
+  5: {
+    name: "Final Rescue Mission",
+    timeLimit: 60,
+    safetyTip:
+      "FINAL MISSION: Rescue all 7 survivors through extreme tremors, shifting walls & blocked roads!",
+    playerStart: { x: 80, y: HEIGHT - 60 },
+    safeZone: { x: 30, y: HEIGHT - 105, w: 110, h: 75 },
+    walls: [
+      { x: 0, y: 0, w: WIDTH, h: 20 },
+      { x: 0, y: 0, w: 20, h: HEIGHT },
+      { x: WIDTH - 20, y: 0, w: 20, h: HEIGHT },
+      { x: 0, y: HEIGHT - 20, w: WIDTH, h: 20 },
+      // Complex multi-zone partitions
+      { x: 175, y: 20, w: 18, h: 140 },
+      { x: 175, y: 260, w: 18, h: 160 },
+      { x: 350, y: 100, w: 18, h: 210 },
+      { x: 350, y: 400, w: 18, h: 120 },
+      { x: 525, y: 20, w: 18, h: 165 },
+      { x: 525, y: 275, w: 18, h: 155 },
+      { x: 685, y: 140, w: 18, h: 170 },
+      // Dense obstacles & blocked pathways
+      { x: 80, y: 160, w: 50, h: 36, type: "damagedBuilding" },
+      { x: 235, y: 70, w: 56, h: 36, type: "fallenWall" },
+      { x: 235, y: 345, w: 56, h: 36, type: "damagedBuilding" },
+      { x: 420, y: 210, w: 52, h: 56, type: "blockedRoad" },
+      { x: 125, y: 212, w: 36, h: 50, type: "blockedRoad" },
+      { x: 590, y: 140, w: 54, h: 36, type: "fallenWall" },
+      { x: 115, y: 325, w: 38, h: 32, type: "rock" },
+      { x: 600, y: 380, w: 44, h: 34, type: "rock" },
+      { x: 420, y: 70, w: 42, h: 32, type: "rock" },
+      { x: 720, y: 350, w: 42, h: 34, type: "damagedBuilding" },
+    ],
+    movingWalls: [
+      { x: 175, y: 160, w: 18, h: 80, axis: "y", base: 160, range: 45, speed: 2.5 },
+      { x: 405, y: 350, w: 90, h: 18, axis: "x", base: 405, range: 65, speed: 2.7 },
+      { x: 525, y: 185, w: 18, h: 75, axis: "y", base: 185, range: 45, speed: 2.6 },
+      { x: 595, y: 275, w: 70, h: 18, axis: "x", base: 595, range: 45, speed: 2.4 },
+      { x: 685, y: 310, w: 18, h: 70, axis: "y", base: 310, range: 40, speed: 2.5 },
+    ],
+    survivors: [
+      { x: 100, y: 65 },
+      { x: 265, y: 195 },
+      { x: 445, y: 135 },
+      { x: 615, y: 65 },
+      { x: 745, y: 220 },
+      { x: 740, y: 465 },
+      { x: 450, y: 460 },
+    ],
+    debrisRate: 0.55,
+    quakeInterval: 3.2,
+  },
 };
 
 const CRACKS = [
@@ -325,6 +376,7 @@ function loadLevel(lvlNum) {
     { shirt: "#f43f5e", hair: "#451a03", label: "Ava" },
     { shirt: "#14b8a6", hair: "#1e293b", label: "Ethan" },
     { shirt: "#eab308", hair: "#78350f", label: "Zoe" },
+    { shirt: "#06b6d4", hair: "#0f172a", label: "Leo" },
   ];
   survivors = cfg.survivors.map((s, idx) => {
     const style = survivorStyles[idx % survivorStyles.length];
@@ -610,7 +662,7 @@ function update(dt) {
     playWinSound();
     updateHUD();
 
-    if (currentLevel < 4) {
+    if (currentLevel < 5) {
       state = "levelcomplete";
       const nextLvl = currentLevel + 1;
       levelCompleteTagEl.textContent = `LEVEL ${currentLevel} COMPLETE`;
@@ -619,7 +671,9 @@ function update(dt) {
           ? "Great job! Next up: <strong>Level 2 – Damaged Buildings</strong> with shifting geometry, moving hazards, and a countdown timer."
           : nextLvl === 3
           ? "Awesome! Next up: <strong>Level 3 – Multiple Rescue Missions</strong> with 5 survivors and limited time!"
-          : "Incredible! Final mission: <strong>Level 4 – Advanced Disaster Zone</strong> with unstable structures, blocked pathways, and 6 survivors!";
+          : nextLvl === 4
+          ? "Incredible! Next up: <strong>Level 4 – Advanced Disaster Zone</strong> with unstable structures, blocked pathways, and 6 survivors!"
+          : "Final challenge! <strong>Level 5 – Final Rescue Mission</strong> with 7 survivors and extreme earthquake hazards!";
       btnNextLevel.textContent = `Start Level ${nextLvl}`;
       level1StatsEl.textContent = `Score: ${score} • Health: ${player.health}%`;
       showOverlay(overlayLevelComplete);
