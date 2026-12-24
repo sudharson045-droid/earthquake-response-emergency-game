@@ -27,6 +27,7 @@ const btnReplayWin = document.getElementById("btn-replay-win");
 const btnReplayFail = document.getElementById("btn-replay-fail");
 const btnMute = document.getElementById("btn-mute");
 const btnRescue = document.getElementById("btn-rescue");
+const btnFirstAid = document.getElementById("btn-firstaid");
 
 const WIDTH = canvas.width;
 const HEIGHT = canvas.height;
@@ -234,6 +235,7 @@ function loadLevel(lvlNum) {
       y: s.y,
       radius: 14,
       rescued: false,
+      treated: false,
       pulse: idx * 1.2,
       shirt: style.shirt,
       hair: style.hair,
@@ -397,6 +399,31 @@ function tryRescue() {
   }
 }
 
+function tryFirstAid() {
+  if (state !== "playing") return;
+
+  for (const s of survivors) {
+    if (s.rescued && !s.treated) {
+      const dist = Math.hypot(player.x - s.x, player.y - s.y);
+      if (dist <= RESCUE_RADIUS) {
+        s.treated = true;
+        score += 50;
+        player.health = Math.min(player.maxHealth, player.health + 10);
+        playRescueSound();
+        floatingTexts.push({
+          x: s.x,
+          y: s.y - 24,
+          text: "+50 First Aid!",
+          color: "#4ade80",
+          timer: 1.0,
+        });
+        updateHUD();
+        return;
+      }
+    }
+  }
+}
+
 function triggerGameOver(title, desc) {
   state = "gameover";
   playHitSound();
@@ -449,6 +476,14 @@ function update(dt) {
     (s) => !s.rescued && Math.hypot(player.x - s.x, player.y - s.y) <= RESCUE_RADIUS
   );
   btnRescue.disabled = !nearSurvivor;
+
+  const nearTreatedCandidate = survivors.some(
+    (s) =>
+      s.rescued &&
+      !s.treated &&
+      Math.hypot(player.x - s.x, player.y - s.y) <= RESCUE_RADIUS
+  );
+  btnFirstAid.disabled = !nearTreatedCandidate;
 
   for (const s of survivors) {
     s.pulse += dt * 4;
@@ -752,10 +787,23 @@ function draw() {
 
     // Rescue Status / Prompt
     if (s.rescued) {
-      ctx.fillStyle = "#4ade80";
-      ctx.font = "bold 11px system-ui, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("RESCUED ✓", s.x, s.y - 22);
+      const dist = Math.hypot(player.x - s.x, player.y - s.y);
+      if (!s.treated && dist <= RESCUE_RADIUS) {
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(s.x - 48, s.y - 40, 96, 20);
+        ctx.strokeStyle = "#34d399";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(s.x - 48, s.y - 40, 96, 20);
+        ctx.fillStyle = "#34d399";
+        ctx.font = "bold 11px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("[F] First Aid", s.x, s.y - 26);
+      } else {
+        ctx.fillStyle = "#4ade80";
+        ctx.font = "bold 11px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(s.treated ? "FIRST AID ✓" : "RESCUED ✓", s.x, s.y - 22);
+      }
     } else {
       const dist = Math.hypot(player.x - s.x, player.y - s.y);
       if (dist <= RESCUE_RADIUS) {
@@ -910,6 +958,8 @@ window.addEventListener("keydown", (e) => {
   if (e.code === "Space") {
     e.preventDefault();
     if (!e.repeat) tryRescue();
+  } else if (e.code === "KeyF" && !e.repeat) {
+    tryFirstAid();
   } else if (e.code === "KeyP" && !e.repeat) {
     togglePause();
   } else if (e.code === "KeyR" && !e.repeat) {
@@ -930,6 +980,7 @@ btnNextLevel.addEventListener("click", () => startGame(2));
 btnReplayWin.addEventListener("click", () => startGame(1));
 btnReplayFail.addEventListener("click", () => startGame(currentLevel));
 btnRescue.addEventListener("click", tryRescue);
+btnFirstAid.addEventListener("click", tryFirstAid);
 
 loadLevel(1);
 requestAnimationFrame(loop);
