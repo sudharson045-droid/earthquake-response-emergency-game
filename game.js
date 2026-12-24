@@ -16,14 +16,18 @@ const gameoverTitleEl = document.getElementById("gameover-title");
 const gameoverDescEl = document.getElementById("gameover-desc");
 
 const overlayStart = document.getElementById("overlay-start");
+const overlayInstructions = document.getElementById("overlay-instructions");
 const overlayPause = document.getElementById("overlay-pause");
 const overlayLevelComplete = document.getElementById("overlay-level-complete");
 const overlayWin = document.getElementById("overlay-win");
 const overlayGameOver = document.getElementById("overlay-gameover");
 
 const btnStart = document.getElementById("btn-start");
+const btnInstructions = document.getElementById("btn-instructions");
+const btnBackStart = document.getElementById("btn-back-start");
 const btnResume = document.getElementById("btn-resume");
 const btnRestartPause = document.getElementById("btn-restart-pause");
+const btnExitMenu = document.getElementById("btn-exit-menu");
 const btnNextLevel = document.getElementById("btn-next-level");
 const btnReplayWin = document.getElementById("btn-replay-win");
 const btnReplayFail = document.getElementById("btn-replay-fail");
@@ -440,6 +444,7 @@ function updateHUD() {
 function showOverlay(target) {
   [
     overlayStart,
+    overlayInstructions,
     overlayPause,
     overlayLevelComplete,
     overlayWin,
@@ -1303,8 +1308,14 @@ window.addEventListener("keyup", (e) => {
 });
 
 btnStart.addEventListener("click", () => startGame(1));
+btnInstructions.addEventListener("click", () => showOverlay(overlayInstructions));
+btnBackStart.addEventListener("click", () => showOverlay(overlayStart));
 btnResume.addEventListener("click", togglePause);
 btnRestartPause.addEventListener("click", () => startGame(currentLevel));
+btnExitMenu.addEventListener("click", () => {
+  state = "start";
+  showOverlay(overlayStart);
+});
 btnNextLevel.addEventListener("click", () => startGame(currentLevel + 1));
 btnReplayWin.addEventListener("click", () => startGame(1));
 btnReplayFail.addEventListener("click", () => startGame(currentLevel));

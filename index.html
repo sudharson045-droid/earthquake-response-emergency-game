@@ -66,7 +66,26 @@
             <div class="control-item"><kbd>P</kbd><span>Pause Game</span></div>
             <div class="control-item"><kbd>R</kbd><span>Restart Level</span></div>
           </div>
-          <button id="btn-start" class="btn-primary">Start Mission</button>
+          <div class="modal-actions">
+            <button id="btn-start" class="btn-primary">Start Game</button>
+            <button id="btn-instructions" class="btn-secondary">Instructions</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Instructions Menu -->
+      <div id="overlay-instructions" class="overlay">
+        <div class="modal">
+          <div class="modal-tag">HOW TO PLAY</div>
+          <h1>Mission Instructions</h1>
+          <p class="modal-desc">
+            1. Move with <strong>WASD</strong> or <strong>Arrow Keys</strong>.<br />
+            2. Follow the blue compass arrows to locate trapped survivors.<br />
+            3. Press <strong>Spacebar</strong> (or click <strong>Rescue</strong>) when nearby.<br />
+            4. Press <strong>F</strong> (or click <strong>First Aid</strong>) for bonus points &amp; healing.<br />
+            5. Avoid red falling debris warnings &amp; reach the green <strong>SAFE ZONE</strong>!
+          </p>
+          <button id="btn-back-start" class="btn-primary">Back to Menu</button>
         </div>
       </div>
 
@@ -78,7 +97,8 @@
           <p class="modal-desc">Take a breather. Press <kbd>P</kbd> or click Resume to continue.</p>
           <div class="modal-actions">
             <button id="btn-resume" class="btn-primary">Resume</button>
-            <button id="btn-restart-pause" class="btn-secondary">Restart Level</button>
+            <button id="btn-restart-pause" class="btn-secondary">Restart</button>
+            <button id="btn-exit-menu" class="btn-secondary">Exit</button>
           </div>
         </div>
       </div>
