@@ -658,9 +658,22 @@ function update(dt) {
   const allRescued = survivors.every((s) => s.rescued);
   if (allRescued && circleRectCollide(player.x, player.y, player.radius, safeZone)) {
     const timeBonus = timeRemaining ? Math.ceil(timeRemaining) * 5 : 50;
-    score += timeBonus;
+    const missionBonus = currentLevel * 200;
+    const firstAidBonus = survivors.every((s) => s.treated) ? 150 : 0;
+    score += timeBonus + missionBonus + firstAidBonus;
+
+    const bestScore = Math.max(
+      score,
+      Number(localStorage.getItem("earthquake_best_score") || 0)
+    );
+    localStorage.setItem("earthquake_best_score", String(bestScore));
+
     playWinSound();
     updateHUD();
+
+    const bonusText = `Mission +${missionBonus} • Time +${timeBonus}${
+      firstAidBonus ? ` • First Aid +${firstAidBonus}` : ""
+    }`;
 
     if (currentLevel < 5) {
       state = "levelcomplete";
