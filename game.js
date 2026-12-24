@@ -771,6 +771,41 @@ function draw() {
     }
   }
 
+  // Rescue Detection System: directional compass arrows & distance to unrescued survivors
+  for (const s of survivors) {
+    if (s.rescued) continue;
+    const dx = s.x - player.x;
+    const dy = s.y - player.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist > RESCUE_RADIUS) {
+      const angle = Math.atan2(dy, dx);
+      const indicatorDist = 28;
+      const ix = player.x + Math.cos(angle) * indicatorDist;
+      const iy = player.y + Math.sin(angle) * indicatorDist;
+
+      ctx.save();
+      ctx.translate(ix, iy);
+      ctx.rotate(angle);
+      ctx.beginPath();
+      ctx.moveTo(7, 0);
+      ctx.lineTo(-4, -4);
+      ctx.lineTo(-4, 4);
+      ctx.closePath();
+      ctx.fillStyle = "#38bdf8";
+      ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = "#7dd3fc";
+      ctx.font = "bold 10px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(
+        `${Math.round(dist / 20)}m`,
+        player.x + Math.cos(angle) * (indicatorDist + 12),
+        player.y + Math.sin(angle) * (indicatorDist + 12) + 3
+      );
+    }
+  }
+
   // Player (2D Rescue Worker Sprite with directional facing & walk animation)
   const blink =
     player.invulnTimer > 0 && Math.floor(player.invulnTimer * 16) % 2 === 0;
