@@ -8,6 +8,8 @@ const timerValueEl = document.getElementById("timer-value");
 const scoreValueEl = document.getElementById("score-value");
 const healthFillEl = document.getElementById("health-fill");
 const safetyBannerEl = document.getElementById("safety-banner");
+const levelCompleteTagEl = document.getElementById("level-complete-tag");
+const levelCompleteDescEl = document.getElementById("level-complete-desc");
 const level1StatsEl = document.getElementById("level1-stats");
 const winStatsEl = document.getElementById("win-stats");
 const gameoverTitleEl = document.getElementById("gameover-title");
@@ -172,6 +174,48 @@ const LEVELS = {
     debrisRate: 1.25,
     quakeInterval: 7.5,
   },
+  3: {
+    name: "Multiple Rescue Missions",
+    timeLimit: 65,
+    safetyTip:
+      "CRITICAL: 5 survivors trapped! Watch for shifting walls, falling debris & tremors before time runs out!",
+    playerStart: { x: 80, y: HEIGHT - 60 },
+    safeZone: { x: 30, y: HEIGHT - 105, w: 110, h: 75 },
+    walls: [
+      { x: 0, y: 0, w: WIDTH, h: 20 },
+      { x: 0, y: 0, w: 20, h: HEIGHT },
+      { x: WIDTH - 20, y: 0, w: 20, h: HEIGHT },
+      { x: 0, y: HEIGHT - 20, w: WIDTH, h: 20 },
+      { x: 200, y: 20, w: 18, h: 140 },
+      { x: 200, y: 260, w: 18, h: 150 },
+      { x: 390, y: 120, w: 18, h: 220 },
+      { x: 390, y: 420, w: 18, h: 100 },
+      { x: 580, y: 20, w: 18, h: 180 },
+      { x: 580, y: 290, w: 18, h: 140 },
+      { x: 95, y: 170, w: 50, h: 36, type: "damagedBuilding" },
+      { x: 270, y: 80, w: 56, h: 36, type: "fallenWall" },
+      { x: 270, y: 340, w: 56, h: 36, type: "damagedBuilding" },
+      { x: 470, y: 212, w: 48, h: 52, type: "blockedRoad" },
+      { x: 660, y: 150, w: 54, h: 36, type: "fallenWall" },
+      { x: 130, y: 320, w: 38, h: 32, type: "rock" },
+      { x: 640, y: 370, w: 44, h: 34, type: "rock" },
+      { x: 460, y: 80, w: 42, h: 32, type: "rock" },
+    ],
+    movingWalls: [
+      { x: 200, y: 160, w: 18, h: 80, axis: "y", base: 160, range: 45, speed: 2.0 },
+      { x: 430, y: 360, w: 90, h: 18, axis: "x", base: 430, range: 65, speed: 2.3 },
+      { x: 580, y: 200, w: 18, h: 75, axis: "y", base: 200, range: 40, speed: 2.2 },
+    ],
+    survivors: [
+      { x: 110, y: 70 },
+      { x: 300, y: 200 },
+      { x: 495, y: 145 },
+      { x: 705, y: 75 },
+      { x: 710, y: 450 },
+    ],
+    debrisRate: 0.9,
+    quakeInterval: 5.5,
+  },
 };
 
 const CRACKS = [
@@ -230,6 +274,8 @@ function loadLevel(lvlNum) {
     { shirt: "#38bdf8", hair: "#1e293b", label: "Maya" },
     { shirt: "#a855f7", hair: "#78350f", label: "Liam" },
     { shirt: "#ec4899", hair: "#0f172a", label: "Noah" },
+    { shirt: "#f43f5e", hair: "#451a03", label: "Ava" },
+    { shirt: "#14b8a6", hair: "#1e293b", label: "Ethan" },
   ];
   survivors = cfg.survivors.map((s, idx) => {
     const style = survivorStyles[idx % survivorStyles.length];
@@ -515,10 +561,18 @@ function update(dt) {
     playWinSound();
     updateHUD();
 
-    if (currentLevel === 1) {
+    if (currentLevel < 3) {
       state = "levelcomplete";
+      const nextLvl = currentLevel + 1;
+      levelCompleteTagEl.textContent = `LEVEL ${currentLevel} COMPLETE`;
+      levelCompleteDescEl.innerHTML =
+        nextLvl === 2
+          ? "Great job! Next up: <strong>Level 2 – Damaged Buildings</strong> with shifting geometry, moving hazards, and a countdown timer."
+          : "Awesome! Final mission: <strong>Level 3 – Multiple Rescue Missions</strong> with 5 survivors and limited time!";
+      btnNextLevel.textContent = `Start Level ${nextLvl}`;
       level1StatsEl.textContent = `Score: ${score} • Health: ${player.health}%`;
       showOverlay(overlayLevelComplete);
+    } else {
     } else if (w.type === "rock") {
       ctx.fillStyle = "#64748b";
       ctx.beginPath();
@@ -1106,7 +1160,7 @@ window.addEventListener("keyup", (e) => {
 btnStart.addEventListener("click", () => startGame(1));
 btnResume.addEventListener("click", togglePause);
 btnRestartPause.addEventListener("click", () => startGame(currentLevel));
-btnNextLevel.addEventListener("click", () => startGame(2));
+btnNextLevel.addEventListener("click", () => startGame(currentLevel + 1));
 btnReplayWin.addEventListener("click", () => startGame(1));
 btnReplayFail.addEventListener("click", () => startGame(currentLevel));
 btnRescue.addEventListener("click", tryRescue);
